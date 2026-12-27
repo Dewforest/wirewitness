@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="在浏览器离线比较两份 JSON Schema 或 OpenAPI 3.1 消息体。用经过校验的反例定位兼容性变化。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>WireWitness · JSON 协议兼容性检查</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/app.js"></script>
+<script defer src="assets/engine.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<a class="brand" href="#"><img src="assets/mark.svg" width="35" height="35" alt="">WireWitness</a>
+<nav><span class="local"><i></i>离线引擎已就绪</span><a href="#limits">支持范围</a><a href="https://github.com/Dewforest/wirewitness" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+</div>
+</header>
+<main class="wrap">
+<div class="intro">
+  <div><h1>哪条 JSON 会被拒绝<span>？</span></h1>
+  <p>比较两版协议，找出能通过发送方校验、却被接收方拒绝的最小反例。</p></div>
+  <div class="badge">MoonBit <b>×</b> JSON Schema <b>2020-12</b></div>
+</div>
+<noscript>需要启用 JavaScript 才能在本地运行 MoonBit 引擎。</noscript>
+<section class="samples" aria-label="内置样例"><b>试一试</b>
+<button data-example="order">起订量变化</button><button data-example="status">新增响应枚举</button>
+<button data-example="nested">嵌套必填字段</button><button data-example="openapi">OpenAPI 运单</button><button data-example="unknown">复杂约束</button>
+</section>
+<div class="workspace">
+<section class="source panel">
+<div class="tools row">
+<div class="group"><h2>协议对照</h2><select id="format" aria-label="协议格式"><option value="schema">JSON Schema</option><option value="openapi">OpenAPI 3.1</option></select></div>
+<button id="swap" class="quiet"><span aria-hidden="true">⇄</span> 对调版本</button>
+</div>
+<div id="operation" class="row" hidden>
+<label>方法<select id="verb"><option>POST</option><option>GET</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option><option>TRACE</option></select></label>
+<label>路径<input type="text" id="route" value="/labels" spellcheck="false"></label>
+<label>响应码<input type="text" id="http" value="200" spellcheck="false" size="5"></label>
+</div>
+<div class="editors">
+<div class="editor">
+<div class="row caption"><div><span class="dot old"></span>旧版 <span>OLD</span></div><button class="quiet" data-open="old">导入文件</button><input id="old-file" type="file" accept=".json,application/json" hidden></div>
+<div class="code"><pre aria-hidden="true" id="old-paint"></pre><textarea id="old" aria-label="旧版 JSON" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+</div>
+<div class="editor">
+<div class="row caption"><div><span class="dot fresh"></span>新版 <span>NEW</span></div><button class="quiet" data-open="fresh">导入文件</button><input id="fresh-file" type="file" accept=".json,application/json" hidden></div>
+<div class="code"><pre aria-hidden="true" id="fresh-paint"></pre><textarea id="fresh" aria-label="新版 JSON" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+</div>
+</div>
+<div class="row actions"><span class="hint" id="hint">粘贴或导入两份 JSON，仅在本机处理。</span><div class="group"><kbd>⌘ / Ctrl + Enter</kbd><button id="check" class="primary">检查两版 <span aria-hidden="true">→</span></button></div></div>
+</section>
+<section class="report panel" id="report" aria-label="检查结果">
+<div class="tabs" role="group" aria-label="检查方向">
+<button id="request" data-mode="request">请求 <span></span></button>
+<button id="response" data-mode="response">响应 <span></span></button>
+</div>
+<div class="verdict" aria-live="polite">
+<div class="row"><h2 id="verdict"></h2><span id="rule"></span></div>
+<div id="route-proof"><span id="from"></span><b aria-hidden="true"></b><span id="to"></span></div>
+<p id="detail"></p>
+</div>
+<div class="proof">
+<div class="row"><h3 id="label"></h3><button class="quiet" id="copy">复制 JSON</button></div>
+<pre id="evidence" tabindex="0"></pre>
+</div>
+<div class="row bottom"><span id="pointer"></span><button id="download">下载报告 ↓</button></div>
+</section>
+</div>
+<div class="command row"><span class="terminal">$_</span><code id="terminal"></code><button class="quiet" id="copy-cli">复制命令</button></div>
+<details id="limits">
+<summary>判定边界与验证方法</summary>
+<div class="learn">
+<div><h3>检查单个消息体</h3><p>请求验证旧客户端 → 新服务端，响应验证新服务端 → 旧客户端。OpenAPI 3.1 只读取指定操作和响应码的 application/json 消息体。鉴权、请求头和消息体是否出现都在检查范围外。</p></div>
+<div><h3>先构造，再复验</h3><p>MoonBit 从必填字段、枚举差集和数值边界构造样本，再对两侧做完整实例校验。反例省去无关字段，并优先选择序列化后更短的候选。复杂组合、正则、循环引用等返回未知。</p></div>
+<div><h3>在项目中复现</h3><p>下载<a href="https://github.com/Dewforest/wirewitness">开源项目</a>，用本地文件名替换命令中的 old.json 与 new.json。退出码 0 表示兼容，1 表示不兼容，2 表示未知，3 表示输入错误。</p></div>
+</div>
+</details>
+<footer>WireWitness &nbsp;·&nbsp; MIT &nbsp;·&nbsp; <a href="https://github.com/Dewforest/wirewitness/blob/main/tests/oracle.cjs">查看独立验证</a><span>浏览器和 CLI 运行同一份 MoonBit 引擎</span></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
