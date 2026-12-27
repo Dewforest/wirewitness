@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="比较 OpenAPI 3.1 客户端和服务端升级顺序，用真实 JSON 反例定位阻断，复验过渡服务端契约。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>滚动升级顺序 · WireWitness</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/rollout.css">
+<script defer src="assets/rollout.js"></script>
+<script defer src="assets/engine.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/mark.svg" width="35" height="35" alt="">WireWitness</a>
+<nav><span class="local"><i></i>离线引擎已就绪</span><a href="index.html">协议对照</a><a href="#limits">判定范围</a></nav>
+</div>
+</header>
+<main class="wrap">
+<div class="intro">
+  <div><h1>先升级哪一端<span>？</span></h1>
+  <p>比较新旧客户端与服务端混用时的请求和响应。两种顺序都受阻时，试着加入过渡服务端。</p></div>
+  <div class="badge">MoonBit <b>×</b> OpenAPI <b>3.1</b></div>
+</div>
+<noscript>需要启用 JavaScript 才能在本地运行 MoonBit 引擎。</noscript>
+<section class="samples" aria-label="运单示例">
+<b>试一试</b>
+<button data-example="service">新增配送方式</button>
+<button data-example="state">新增响应状态</button>
+<button data-example="replace">替换配送方式</button>
+<button data-example="bridge">加入过渡版</button>
+<a class="jump" href="#contracts">编辑契约 ↓</a>
+<span id="scenario"></span>
+</section>
+<div class="workspace">
+<section class="source panel" id="contracts" aria-label="OpenAPI 契约">
+  <div class="tools row"><h2>接口契约</h2><button class="quiet" id="swap">⇄ 对调新旧版</button></div>
+  <div id="operation" class="row">
+    <label>方法<select id="verb"><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>GET</option><option>HEAD</option><option>OPTIONS</option><option>TRACE</option></select></label>
+    <label>路径<input type="text" id="route" value="/labels" spellcheck="false"></label>
+    <label>响应码<input type="text" id="http" value="200" spellcheck="false" size="4"></label>
+  </div>
+  <div class="versions" role="group" aria-label="选择要编辑的文档">
+    <button data-doc="old"><span class="dot old"></span>旧版</button>
+    <button data-doc="new"><span class="dot fresh"></span>新版</button>
+    <button data-doc="bridge"><span class="dot bridge"></span>过渡版 <small id="presence"></small></button>
+  </div>
+  <div class="row caption"><label id="filename" for="old"></label><div class="group">
+    <button class="quiet" id="clear">清空</button>
+    <button class="quiet" id="import">导入 JSON</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div></div>
+  <textarea id="old" aria-label="旧版 JSON" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="粘贴旧版 OpenAPI 3.1 JSON 文档"></textarea>
+  <textarea id="new" aria-label="新版 JSON" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="粘贴新版 OpenAPI 3.1 JSON 文档" hidden></textarea>
+  <textarea id="bridge" aria-label="过渡服务端 JSON" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="可选。粘贴过渡服务端的 OpenAPI 3.1 文档，或留空仅比较两种直接升级顺序。" hidden></textarea>
+  <div class="row actions">
+    <span class="hint" id="hint">输入仅在本机处理</span>
+    <div class="group"><kbd>⌘ / Ctrl + Enter</kbd><button id="check" class="primary">比较顺序 <span aria-hidden="true">→</span></button></div>
+  </div>
+</section>
+<section class="report panel" id="report" aria-label="升级顺序与验证结果" tabindex="-1">
+  <div class="row">
+    <h2 id="verdict" aria-live="polite"></h2>
+    <button id="download" disabled>下载报告 ↓</button>
+  </div>
+  <p id="plan"></p>
+  <div id="paths"></div>
+  <div class="proof" id="proof" hidden>
+    <div class="row"><h3 id="label"></h3><button id="copy" class="quiet">复制反例</button></div>
+    <div id="detail"></div>
+    <pre id="evidence" tabindex="0"></pre>
+  </div>
+</section>
+</div>
+<div class="scope">只检查所选操作的 <code>application/json</code> 请求体和指定状态码的响应体。每一步都需完成全量切换，才能开始下一步。</div>
+<details id="limits">
+<summary>如何判断顺序与过渡契约</summary>
+<div class="learn">
+<div><h3>先升级哪一端</h3><p>先升级服务端时，旧客户端仍在发请求、读响应。先升级客户端时，新客户端会暂时访问旧服务端。每个组合的请求与响应都要通过，才能确认该顺序的消息体兼容。</p></div>
+<div><h3>如何设计过渡服务端</h3><p>过渡版要能接收两代客户端发出的请求，且只返回两代都能读的响应。提供第三份契约后，会分别校验它与两代客户端的四项收发条件。清空过渡版即可移除该方案。</p></div>
+<div><h3>哪些结果还需核查</h3><p>未知项需人工核查。假设同版本双方遵循各自契约，不检查请求头、鉴权、消息体是否出现、业务语义、并发切换或实际服务行为。详见<a href="index.html#limits">单项检查范围</a>。</p></div>
+</div>
+</details>
+<footer>WireWitness &nbsp;·&nbsp; MIT &nbsp;·&nbsp; <a href="https://github.com/Dewforest/wirewitness">GitHub ↗</a><span>浏览器和 CLI 运行同一份 MoonBit 引擎</span></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

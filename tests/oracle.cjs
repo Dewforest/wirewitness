@@ -102,3 +102,5 @@ for (const [mode,component,sender,recipient] of [
 }
 console.log('Ajv Draft 2020-12 OK', JSON.stringify(summary))
 console.log('Reverse-direction results identical. Both OpenAPI body witnesses verified.')
+
+require('./rollout-oracle.cjs')

@@ -2,12 +2,33 @@
 
 令 `L(S)` 表示符合 Schema S 的所有 JSON 值。一次检查给定发送方 S 和接收方 R。WireWitness 寻找一个值 `x`，使 `x ∈ L(S)` 且 `x ∉ L(R)`。
 
-- 请求用旧版作为 S，新版作为 R。
-- 响应用新版作为 S，旧版作为 R。
+- 请求由客户端发送，服务端接收。单向对照默认旧客户端调用新服务端。
+- 响应由服务端发送，客户端接收。单向对照默认新服务端回复旧客户端。
 - 在支持的子集内，所有构造分支都确认包含关系时，报告 `compatible`。
 - 找到候选后，[实例校验器](../validate.mbt) 再完整遍历两个 Schema。仅当发送方接受、接收方拒绝时，返回 `breaking`。复验不成立则返回 `unknown`。
 
 判断的是选定 JSON 消息体的全部合法取值。客户端实际会不会发送某个具体值，取决于业务逻辑。
+
+## 怎样判断升级顺序
+
+对共存的客户端 C、服务端 S，分别检查 `L(C 请求) ⊆ L(S 请求)` 和 `L(S 响应) ⊆ L(C 响应)`。先升服务端时配对旧客户端和新服务端，先升客户端时配对新客户端和旧服务端。使用过渡版时，先全量切到过渡服务端，再升级所有客户端，最后替换为新服务端。过渡服务端必须同时接收两代客户端的请求，且它的响应必须落在两代客户端都能接收的范围内。
+
+[planRollout](../rollout.mbt) 接收三个 JSON 字符串、路径、方法和响应码。过渡版传空字符串时只比较两种直接升级顺序。以下示例在仓库根目录运行。
+
+```js
+const {readFileSync} = require('node:fs')
+const {planRollout} = require('./assets/engine.js')
+const [oldJson, newJson, bridgeJson] = ['old', 'new', 'bridge'].map(
+  version => readFileSync('examples/labels-' + version + '.json', 'utf8')
+)
+const result = JSON.parse(planRollout(oldJson, newJson, bridgeJson, '/labels', 'POST', '200'))
+console.log(result.paths.map(path => [path.kind, path.code]))
+// [['serverFirst', 1], ['clientFirst', 1], ['bridge', 0]]
+```
+
+- 一条路线的检查必须全部通过。输入错误优先，有反例即阻断，其余情况只要有一项未知就返回未知。
+- 多条路线可任选其一。输入错误仍优先，至少一条通过则总退出码为 0。若没有通过的路线，有未知时返回未知，其余返回阻断。自动发布应检查实际采用的那条路线。
+- 同版双方遵守契约，每阶段结束后才进入下一阶段。只检查所选操作的 JSON 请求和指定响应码的 JSON 响应。跨阶段流量、认证、消息头和业务行为需要单独验证。
 
 ## 从约束构造反例
 

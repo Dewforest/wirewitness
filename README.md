@@ -1,10 +1,32 @@
 # WireWitness
 
-**哪条 JSON 会被拒绝？** WireWitness 比较两版 JSON Schema 或 OpenAPI 3.1 消息体，给出一条可以直接放进回归测试的反例。核心采用 MoonBit 编写，浏览器与 CLI 运行同一份编译产物。
+**改了接口，先升哪一端？** WireWitness 用 MoonBit 比较 OpenAPI 3.1 的新旧版本，检查服务端先升、客户端先升两种顺序。如果两条路都走不通，可以再交给它一份过渡服务端契约。点击任一阻断项，就能拿到发送方允许、接收方拒绝的 JSON 反例。
 
-[在线试用](https://dewforest.github.io/wirewitness/) · [观看 67 秒实录](https://dewforest.github.io/wirewitness/WireWitness.mp4) · [算法与边界](docs/design.md) · [MIT 许可](LICENSE)
+[试试升级顺序](https://dewforest.github.io/wirewitness/rollout.html) · [看 55 秒实录](https://dewforest.github.io/wirewitness/docs/rollout.mp4) · [对照两份 Schema](https://dewforest.github.io/wirewitness/) · [协议对照实录](https://dewforest.github.io/wirewitness/WireWitness.mp4) · [算法与边界](docs/design.md) · [同类项目对照](docs/选题对照.md) · [MIT 许可](LICENSE)
 
-[![旧版允许下单一件，新版至少要求两件。右侧展示最小反例与拒绝路径。](preview.jpg)](https://dewforest.github.io/wirewitness/)
+[![过渡服务端分别和两代客户端互发消息，四项均通过。](docs/rollout.png)](https://dewforest.github.io/wirewitness/rollout.html)
+
+## 两种直接升级顺序都失败时怎么办
+
+运单接口 `POST /labels` 把配送方式从 `standard` 换成 `express`，两代客户端都要求 `200` 响应的 `state` 为 `ok`。
+
+| 先部署什么 | 混用时会发生什么 | 判断 |
+| --- | --- | --- |
+| 新服务端 | 旧客户端发送 `{"service":"standard"}`，新服务端只接受 `express` | 阻断 |
+| 新客户端 | 新客户端发送 `{"service":"express"}`，旧服务端只接受 `standard` | 阻断 |
+| 过渡服务端 | 同时接受两种请求，响应仍为 `{"state":"ok"}` | 两代客户端分别收发，四项通过 |
+
+打开[升级顺序页](rollout.html)，先选「替换配送方式」，再选「加入过渡版」。试着把过渡版的 `ok` 改为 `queued`，重新比较。两代请求仍能通过，两代客户端却都会拒绝响应。
+
+```sh
+node wirewitness.cjs examples/labels-old.json examples/labels-new.json \
+  --rollout --method POST --path /labels --status 200 \
+  --bridge examples/labels-bridge.json --json
+```
+
+带过渡版时返回 0，移除 `--bridge` 及其文件名后返回 1。报告的 `paths` 分别提供每条路径的结论和逐项复核结果。上线前应当检查所选路径的 `code`，总退出码 0 只表示至少有一条路径可用。
+
+检查假设每一步都完成全量切换再执行下一步。它覆盖选定接口的 JSON 请求体和指定状态码的 JSON 响应体。并行发布、历史客户端长期共存、请求头、鉴权、非 JSON 消息和业务语义需要单独评审。CLI 对两份独立 Schema 使用 `--rollout` 时，约定每一版的请求和响应采用同一形状。只比较单一方向时用下方命令。
 
 ## 一分钟复现
 
@@ -115,8 +137,11 @@ npm run verify
 
 [独立验证](tests/oracle.cjs) 使用 Ajv 8 的 Draft 2020-12 实现。78 份 Schema 形成 6,084 个有向比较。5,522 个反例全部满足发送方且不满足接收方。对这些反例逐一尝试删除一个字段、数组项或字符，4,837 个删减结果均失去区分能力。对于 562 个兼容结论，逐一检查 1,201 个固定探测值，未发现漏报。这组探测值是有限测试，完整判定依据见[算法说明](docs/design.md)。同一脚本还反向核对响应结论，并单独验证两个 OpenAPI 反例。
 
+[升级顺序验证](tests/rollout-oracle.cjs) 让请求和响应各有两种取值，穷举这个范围内的 81 组新旧版本对与 729 组带过渡版本的组合。Ajv 独立复核了 6,156 条消息的判定和 2,736 个反例。810 组测试中有 26 组只有过渡方案可行。
+
 | 文件 | 职责 |
 | --- | --- |
+| [rollout.mbt](rollout.mbt) | 按混合版本组合请求和响应结果，判定可行顺序 |
 | [entry.mbt](entry.mbt) | 选择消息体、交换发送方和接收方、生成报告 |
 | [schema.mbt](schema.mbt) | 读取约束、解析本地引用、限制展开规模 |
 | [witness.mbt](witness.mbt) | 递归比较值域并构造反例 |

@@ -1,0 +1,36 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Shipping labels", "version": "2" },
+  "paths": {
+    "/labels": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Shipping" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Label accepted",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Shipping": {
+        "type": "object",
+        "required": ["service"],
+        "properties": { "service": { "type": "string", "enum": ["express"] } },
+        "additionalProperties": false
+      },
+      "Result": {
+        "type": "object",
+        "required": ["state"],
+        "properties": { "state": { "const": "ok" } },
+        "additionalProperties": false
+      }
+    }
+  }
+}

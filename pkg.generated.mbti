@@ -4,6 +4,8 @@ package "Dewforest/wirewitness"
 // Values
 pub fn compare(String, String, String, String, String, String) -> String
 
+pub fn plan_rollout(String, String, String, String, String, String) -> String
+
 // Errors
 
 // Types and methods

@@ -1,0 +1,89 @@
+.workspace{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.jump{display:none}
+#contracts{scroll-margin-top:10px}
+#scenario{margin-left:8px;color:var(--sub);font-size:13px}
+.tools h2{display:block}
+#operation{gap:10px}
+.versions{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin:4px 15px 12px;padding:3px;gap:3px;border-radius:10px;background:#ecf0f7}
+.versions button{color:#556680;border-radius:8px;padding:8px 0;font-size:14px;font-weight:550}
+.versions button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #23375b2e}
+.versions button:hover{color:var(--blue)}
+.versions small{font-size:11px;font-weight:400;color:#52637d}
+.bridge{background:#008263}
+.caption{height:40px;border-top:1px solid var(--line);font-size:13px}
+.caption .quiet,.tools .quiet{padding-block:6px}
+textarea{flex:1;min-height:266px;resize:vertical;display:block;border:none;border-radius:0;width:100%;padding:14px 18px;background:white;color:#293f66;font:13px/1.6 var(--mono);tab-size:2}
+textarea:focus-visible{outline:2px solid #8da8fa;outline-offset:-2px}
+.actions{border-top:1px solid var(--line)}
+.report{overflow-wrap:anywhere;padding:22px 24px;scroll-margin-top:12px}
+#download{padding:6px 0 6px 6px;color:#d9e6ff}
+#plan{font-size:15px;color:#d3e1fb;margin:5px 0 15px}
+#paths{display:grid;gap:10px}
+.path{display:grid;grid-template-columns:1fr minmax(0,4fr);gap:10px;align-items:center;padding:10px 14px;background:#1d2f50;border:1px solid #34496a;border-radius:12px}
+.path-name{font-size:15px;line-height:1.5;font-weight:640}
+.path-name small{font-size:12px;display:block;font-weight:500;color:#d5def5}
+.checks{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px}
+.pair{color:#d6e2fc;font-size:14px;text-align:center}
+.result{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:7px;line-height:1.5;font-size:13px;font-weight:560;background:#2f4261;color:#d5def5;white-space:nowrap}
+.result b{font:650 15px var(--mono)}
+.result[data-state=compatible]{color:#98eac1;background:#153e43}
+[data-state=compatible]>.path-name small{color:#98eac1}
+.result[data-state=breaking]{color:#ffd19c;background:#463641}
+[data-state=breaking]>.path-name small{color:#ffc489}
+.result[aria-pressed=true],.result:hover{box-shadow:inset 0 0 0 1px currentColor}
+.result:focus-visible{outline-offset:1px}
+.proof{flex:none;margin-top:14px;padding:12px 16px}
+.proof .quiet{white-space:nowrap;padding:4px 0 4px 5px}
+#detail{margin-top:4px;min-height:0;font-size:13px;color:#bed0ee}
+#report .proof #evidence{margin-top:6px;line-height:1.5;max-height:130px;font-family:var(--mono);font-size:14px;color:#ffdaa5;tab-size:2}
+.scope{font-size:13px;line-height:1.7;color:#53637d;background:#e9edf5;border:1px solid #dfe4ef;border-radius:11px;padding:12px 18px;margin-top:18px}
+.scope code{font:13px var(--mono);color:#244d9a}
+@media(max-width:1180px){
+  .report{padding:17px}
+  .path{padding:10px;gap:7px}
+  .pair,.path-name{font-size:13px}
+  .result{padding:9px 7px}
+  .hint{font-size:12px}
+  kbd{display:none}
+}
+@media(max-width:960px){
+  .jump{display:inline;font-size:13px;text-underline-offset:3px;padding:4px 6px}
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .source{grid-row:2}
+  .report{grid-row:1}
+  textarea{height:270px;flex:none}
+  #scenario{width:100%;margin:2px 0 0}
+  #operation{flex-wrap:wrap}
+}
+@media(max-width:660px){
+  .report{padding:15px}
+  #plan{font-size:13px;margin:6px 0 12px}
+  .path{display:block;padding:9px 11px 11px}
+  .path-name{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+  .result{padding:9px 6px;font-size:12px;gap:4px}
+  .checks{gap:6px}
+  .pair{text-align:left;font-size:12px}
+  .proof{padding:10px 12px}
+  #label{font-size:13px}
+  #download,.quiet{font-size:12px}
+  .scope{font-size:12px;padding:11px 14px;margin-top:14px}
+  .scope code{font-size:12px}
+  .versions{font-size:13px;margin-inline:12px}
+  .versions button{font-size:13px}
+  .dot{margin-right:5px}
+  .caption .group{gap:12px}
+  textarea{font-size:12px;padding:11px 14px}
+}
+@media(max-width:419px){
+  .checks{gap:4px}
+  .result{padding:10px 4px;gap:2px}
+  .pair{font-size:11px}
+}
+@media(max-width:374px){
+  .checks{grid-template-columns:1fr 1fr}
+  .pair{grid-column:span 2}
+  .path-name{margin:0 0 4px}
+  .pair:not(:first-child){margin-top:3px}
+  .result{font-size:13px}
+  .versions small{display:none}
+}
