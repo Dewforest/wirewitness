@@ -1,0 +1,15 @@
+{
+  "name": "wirewitness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A MoonBit counterexample generator for JSON wire contracts",
+  "license": "MIT",
+  "bin": {"wirewitness": "wirewitness.cjs"},
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "moon build --target js --release && node -e \"require('node:fs').copyFileSync('_build/js/release/build/wirewitness.js', 'assets/engine.js')\"",
+    "test": "node --test tests/cli.test.cjs && node tests/oracle.cjs",
+    "verify": "moon test --target js && moon test --target wasm-gc && npm run build && npm test"
+  },
+  "devDependencies": {"ajv": "8.20.0"}
+}

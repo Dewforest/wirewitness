@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Parcel tracking", "version": "1" },
+  "paths": {
+    "/labels": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Label" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "A shipment status",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Status" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Label": {
+        "type": "object",
+        "properties": {
+          "recipient": { "type": "string", "minLength": 1 },
+          "postalCode": { "type": "string", "minLength": 5 }
+        },
+        "required": ["recipient"]
+      },
+      "Status": {
+        "type": "object",
+        "properties": { "state": { "type": "string", "enum": ["sent", "delivered"] } },
+        "required": ["state"]
+      }
+    }
+  }
+}

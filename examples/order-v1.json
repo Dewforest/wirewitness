@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "sku": { "type": "string", "minLength": 1 },
+    "quantity": { "type": "integer", "minimum": 1 },
+    "note": { "type": "string" }
+  },
+  "required": ["sku", "quantity"],
+  "additionalProperties": false
+}
