@@ -389,8 +389,9 @@ function _M0TP29Dewforest11wirewitness5Proof(param0, param1, param2, param3) {
 function _M0DTP29Dewforest11wirewitness6Schema8AnyValue() {}
 _M0DTP29Dewforest11wirewitness6Schema8AnyValue.prototype.$tag = 0;
 var _M0DTP29Dewforest11wirewitness6Schema8AnyValue__ = new _M0DTP29Dewforest11wirewitness6Schema8AnyValue();
-function _M0DTP29Dewforest11wirewitness6Schema6Choice(param0) {
+function _M0DTP29Dewforest11wirewitness6Schema6Choice(param0, param1) {
   this._0 = param0;
+  this._1 = param1;
 }
 _M0DTP29Dewforest11wirewitness6Schema6Choice.prototype.$tag = 1;
 function _M0DTP29Dewforest11wirewitness6Schema6Scalar(param0, param1, param2) {
@@ -555,14 +556,14 @@ var _M0FPC14json12pow10__table = [1, 10, 100, 1000, 10000, 100000, 1000000, 1000
 var _M0FPC14json12checked__mulN6constrS1794 = 0n;
 var _M0FPB4seed = _M0FPB12random__seed();
 var _M0MPC16string10StringView4findN6constrS468 = 0;
-var _M0FP29Dewforest11wirewitness7pointerN6recordS2447 = new _M0TPC16string10StringView("~", 0, 1);
-var _M0FP29Dewforest11wirewitness7pointerN6recordS2448 = new _M0TPC16string10StringView("~0", 0, 2);
-var _M0FP29Dewforest11wirewitness7pointerN6recordS2449 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29Dewforest11wirewitness7pointerN6recordS2450 = new _M0TPC16string10StringView("~1", 0, 2);
-var _M0FP29Dewforest11wirewitness6decodeN6recordS2568 = new _M0TPC16string10StringView("/~%", 0, 3);
+var _M0FP29Dewforest11wirewitness7pointerN6recordS2449 = new _M0TPC16string10StringView("~", 0, 1);
+var _M0FP29Dewforest11wirewitness7pointerN6recordS2450 = new _M0TPC16string10StringView("~0", 0, 2);
+var _M0FP29Dewforest11wirewitness7pointerN6recordS2451 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29Dewforest11wirewitness7pointerN6recordS2452 = new _M0TPC16string10StringView("~1", 0, 2);
+var _M0FP29Dewforest11wirewitness6decodeN6recordS2571 = new _M0TPC16string10StringView("/~%", 0, 3);
 var _M0FPC28internal7strconv17parse__scientificN8exp__numS1351 = 0n;
-var _M0FP29Dewforest11wirewitness8documentN6recordS2669 = new _M0TPC16string10StringView("3.1.", 0, 4);
-var _M0FP29Dewforest11wirewitness7analyzeN6recordS2702 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29Dewforest11wirewitness8documentN6recordS2672 = new _M0TPC16string10StringView("3.1.", 0, 4);
+var _M0FP29Dewforest11wirewitness7analyzeN6recordS2705 = new _M0TPC16string10StringView("/", 0, 1);
 function _M0MPC16string10StringView12unsafe__view(self, start, end) {
   return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
 }
@@ -9125,14 +9126,28 @@ function _M0FP29Dewforest11wirewitness9violation(target, v, path) {
       _L$3: {
         switch (target.$tag) {
           case 1: {
-            rule = "enum";
-            detail = "接收方不接受这个枚举值或常量";
-            break _L;
+            const _Choice = target;
+            const _x = _Choice._1;
+            switch (_x) {
+              case "enum": {
+                rule = "enum";
+                detail = "接收方不接受这个枚举值或常量";
+                break _L;
+              }
+              case "const": {
+                rule = "const";
+                detail = "接收方只接受指定的常量";
+                break _L;
+              }
+              default: {
+                break _L$2;
+              }
+            }
           }
           case 2: {
             const _Scalar = target;
-            const _x = _Scalar._0;
-            if (_x === "string") {
+            const _x$2 = _Scalar._0;
+            if (_x$2 === "string") {
               const _lo = _Scalar._1;
               const _hi = _Scalar._2;
               switch (v.$tag) {
@@ -9172,9 +9187,9 @@ function _M0FP29Dewforest11wirewitness9violation(target, v, path) {
                   const _Number = v;
                   const _n = _Number._0;
                   const _p = "string";
-                  if (!(_x === _p)) {
+                  if (!(_x$2 === _p)) {
                     hi = _hi;
-                    t = _x;
+                    t = _x$2;
                     lo = _lo;
                     n = _n;
                     break _L$3;
@@ -9193,9 +9208,9 @@ function _M0FP29Dewforest11wirewitness9violation(target, v, path) {
                 const _Number = v;
                 const _n = _Number._0;
                 const _p = "string";
-                if (!(_x === _p)) {
+                if (!(_x$2 === _p)) {
                   hi = _hi;
-                  t = _x;
+                  t = _x$2;
                   lo = _lo;
                   n = _n;
                   break _L$3;
@@ -9395,7 +9410,7 @@ function _M0FP29Dewforest11wirewitness7accepts(schema, value) {
   }
 }
 function _M0FP29Dewforest11wirewitness7pointer(key) {
-  return `/${_M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(key, _M0FP29Dewforest11wirewitness7pointerN6recordS2447, _M0FP29Dewforest11wirewitness7pointerN6recordS2448), _M0FP29Dewforest11wirewitness7pointerN6recordS2449, _M0FP29Dewforest11wirewitness7pointerN6recordS2450)}`;
+  return `/${_M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(key, _M0FP29Dewforest11wirewitness7pointerN6recordS2449, _M0FP29Dewforest11wirewitness7pointerN6recordS2450), _M0FP29Dewforest11wirewitness7pointerN6recordS2451, _M0FP29Dewforest11wirewitness7pointerN6recordS2452)}`;
 }
 function _M0FP29Dewforest11wirewitness16compare__records(a, b, path) {
   _L: {
@@ -9729,7 +9744,7 @@ function _M0FP29Dewforest11wirewitness6bounds(m, path, low, high, cap) {
   }
   return new _M0DTPC16result6ResultGUiiERP29Dewforest11wirewitness7ProblemE2Ok({ _0: lo, _1: hi });
 }
-function _M0FP29Dewforest11wirewitness7one__of(base, raw, path) {
+function _M0FP29Dewforest11wirewitness14finite__domain(base, raw, path, keyword) {
   if (raw.len === 0) {
     return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eInvalid(`${path} 枚举为空`));
   }
@@ -9785,7 +9800,7 @@ function _M0FP29Dewforest11wirewitness7one__of(base, raw, path) {
   if (legal.len === 0) {
     return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${path} 没有满足约束的枚举值`));
   }
-  return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE2Ok(new _M0DTP29Dewforest11wirewitness6Schema6Choice(legal));
+  return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE2Ok(new _M0DTP29Dewforest11wirewitness6Schema6Choice(legal, keyword));
 }
 function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
   let _tmp = raw;
@@ -9940,7 +9955,7 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
           const _Some$2 = _bind$5;
           const _tail = _Some$2;
           const key = _M0MPC16string10StringView9to__owned(_tail);
-          if (_M0MPC16string6String13contains__any(key, _M0FP29Dewforest11wirewitness6decodeN6recordS2568) || key === "") {
+          if (_M0MPC16string6String13contains__any(key, _M0FP29Dewforest11wirewitness6decodeN6recordS2571) || key === "") {
             return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${path} 仅支持一级本地引用`));
           }
           const _bind$6 = _M0MPB3Map3getGsRPC14json4JsonE(ctx.defs, key);
@@ -9967,11 +9982,11 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
             break;
           }
           case "boolean": {
-            base = new _M0DTP29Dewforest11wirewitness6Schema6Choice(new _M0TPB5ArrayGRPC14json4JsonE([_M0DTPC14json4Json4True__, _M0DTPC14json4Json5False__], 2));
+            base = new _M0DTP29Dewforest11wirewitness6Schema6Choice(new _M0TPB5ArrayGRPC14json4JsonE([_M0DTPC14json4Json4True__, _M0DTPC14json4Json5False__], 2), "type");
             break;
           }
           case "null": {
-            base = new _M0DTP29Dewforest11wirewitness6Schema6Choice(new _M0TPB5ArrayGRPC14json4JsonE([_M0DTPC14json4Json4Null__], 1));
+            base = new _M0DTP29Dewforest11wirewitness6Schema6Choice(new _M0TPB5ArrayGRPC14json4JsonE([_M0DTPC14json4Json4Null__], 1), "type");
             break;
           }
           case "integer": {
@@ -10083,6 +10098,9 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
               if (_keys.$tag === 5) {
                 const _Array = _keys;
                 const _list = _Array._0;
+                if (_list.len > 512) {
+                  return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${path}/required 超出 512 个字段的预算`));
+                }
                 const _bind$13 = _list.len;
                 const _bind$14 = _list.buf;
                 let _tmp$3 = 0;
@@ -10099,6 +10117,11 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
                       if (!_M0MPB3Map8containsGsRP29Dewforest11wirewitness6SchemaE(children, _k)) {
                         if (!open) {
                           return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${path} 必填字段在封闭对象中没有定义`));
+                        }
+                        ctx.left = ctx.left - 1 | 0;
+                        ctx.material = ctx.material - (Math.imul(copies, _k.length + 8 | 0) | 0) | 0;
+                        if (ctx.left < 0 || ctx.material < 0) {
+                          return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${path}/required 超出构造预算`));
                         }
                         _M0MPB3Map3setGsRP29Dewforest11wirewitness6SchemaE(children, _k, _M0DTP29Dewforest11wirewitness6Schema8AnyValue__);
                       }
@@ -10170,7 +10193,7 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
       if (_options.$tag === 5) {
         const _Array = _options;
         const _list = _Array._0;
-        const _bind$7 = _M0FP29Dewforest11wirewitness7one__of(base, _list, `${path}/enum`);
+        const _bind$7 = _M0FP29Dewforest11wirewitness14finite__domain(base, _list, `${path}/enum`, "enum");
         let _tmp$4;
         if (_bind$7.$tag === 1) {
           const _ok = _bind$7;
@@ -10188,7 +10211,7 @@ function _M0FP29Dewforest11wirewitness6decode(ctx, raw, path, depth, copies) {
     } else {
       const _Some = _bind$7;
       const _item = _Some;
-      const _bind$8 = _M0FP29Dewforest11wirewitness7one__of(base, new _M0TPB5ArrayGRPC14json4JsonE([_item], 1), `${path}/const`);
+      const _bind$8 = _M0FP29Dewforest11wirewitness14finite__domain(base, new _M0TPB5ArrayGRPC14json4JsonE([_item], 1), `${path}/const`, "const");
       let _tmp$4;
       if (_bind$8.$tag === 1) {
         const _ok = _bind$8;
@@ -10292,7 +10315,7 @@ function _M0FP29Dewforest11wirewitness8document(text, label, direction, route, v
         if (_x.$tag === 4) {
           const _String = _x;
           const _version = _String._0;
-          if (_M0MPC16string6String11has__prefix(_version, _M0FP29Dewforest11wirewitness8documentN6recordS2669)) {
+          if (_M0MPC16string6String11has__prefix(_version, _M0FP29Dewforest11wirewitness8documentN6recordS2672)) {
             if (_M0MPB3Map8containsGsRPC14json4JsonE(root, "jsonSchemaDialect")) {
               return new _M0DTPC16result6ResultGRP29Dewforest11wirewitness6SchemaRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eUnknown(`${label} 不支持自定义 jsonSchemaDialect`));
             }
@@ -10372,7 +10395,7 @@ function _M0FP29Dewforest11wirewitness7analyze(old, fresh, direction, route, ver
   if (_tmp) {
     return new _M0DTPC16result6ResultGRPC14json4JsonRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eInvalid("方向必须为 request 或 response"));
   }
-  if (!(route === "") && (!_M0MPC16string6String11has__prefix(route, _M0FP29Dewforest11wirewitness7analyzeN6recordS2702) || !_M0MPC15array5Array8containsGsE(new _M0TPB5ArrayGsE(["get", "put", "post", "delete", "options", "head", "patch", "trace"], 8), _M0MPC16string6String9to__lower(verb)))) {
+  if (!(route === "") && (!_M0MPC16string6String11has__prefix(route, _M0FP29Dewforest11wirewitness7analyzeN6recordS2705) || !_M0MPC15array5Array8containsGsE(new _M0TPB5ArrayGsE(["get", "put", "post", "delete", "options", "head", "patch", "trace"], 8), _M0MPC16string6String9to__lower(verb)))) {
     return new _M0DTPC16result6ResultGRPC14json4JsonRP29Dewforest11wirewitness7ProblemE3Err(new _M0DTPC15error5Error43Dewforest_2fwirewitness_2eProblem_2eInvalid("请指定以 / 开头的路径和有效的 HTTP 方法"));
   }
   const _bind = _M0FP29Dewforest11wirewitness8document(old, "old", direction, route, verb, status);

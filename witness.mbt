@@ -39,7 +39,7 @@ fn near_zero(lo : Int32, hi : Int32) -> Int32 {
 fn seed(s : Schema) -> Json {
   match s {
     AnyValue => @json.to_json(0)
-    Choice(values) => {
+    Choice(values, _) => {
       let mut best = values[0]
       for v in values {
         if smaller(v, best) {
@@ -73,7 +73,7 @@ fn seed(s : Schema) -> Json {
 ///|
 fn candidates(a : Schema, b : Schema) -> Array[Json] {
   match a {
-    Choice(values) => values
+    Choice(values, _) => values
     AnyValue =>
       [
         @json.to_json(0),
@@ -87,7 +87,7 @@ fn candidates(a : Schema, b : Schema) -> Array[Json] {
       match b {
         Scalar("string", _, cap) if cap < hi && cap >= lo =>
           out.push(Json::string("a".repeat(cap + 1)))
-        Choice(values) if hi > 0 => {
+        Choice(values, _) if hi > 0 => {
           let len = if lo == 0 { 1 } else { lo }
           let alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFG".to_array()
           for i in 0..<(values.length() + 1) {
@@ -112,7 +112,7 @@ fn candidates(a : Schema, b : Schema) -> Array[Json] {
             out.push(@json.to_json(h + 1))
           }
         }
-        Choice(values) =>
+        Choice(values, _) =>
           for i in 1..<(values.length() + 1) {
             if n - i >= lo {
               out.push(@json.to_json(n - i))
@@ -140,7 +140,9 @@ fn candidates(a : Schema, b : Schema) -> Array[Json] {
 ///|
 fn violation(target : Schema, v : Json, path : String) -> Proof {
   let (rule, detail) = match (target, v) {
-    (Choice(_), _) => ("enum", "接收方不接受这个枚举值或常量")
+    (Choice(_, "enum"), _) =>
+      ("enum", "接收方不接受这个枚举值或常量")
+    (Choice(_, "const"), _) => ("const", "接收方只接受指定的常量")
     (Scalar("string", lo, hi), String(s)) => {
       let n = s.to_array().length()
       if n < lo {

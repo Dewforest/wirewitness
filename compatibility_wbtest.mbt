@@ -189,7 +189,7 @@ test "finite booleans and const" {
     #|{"type":"boolean"}
   let b =
     #|{"const":true}
-  expect_break(a, b, "false", "", "enum")
+  expect_break(a, b, "false", "", "const")
   expect_status(b, a, "compatible")
 }
 
@@ -249,4 +249,39 @@ test "OpenAPI selection resolves components per document" {
   let missing = result(a, b, route="/missing")
   assert_true(missing["status"] == Json::string("unknown"))
   expect_status(a, b, "unknown")
+}
+
+///|
+test "boolean and null type errors keep the original keyword" {
+  expect_break(
+    "{\"type\":\"null\"}", "{\"type\":\"boolean\"}", "null", "", "type",
+  )
+  expect_break("{\"type\":\"integer\"}", "{\"type\":\"null\"}", "0", "", "type")
+}
+
+///|
+test "a required key without a property still consumes the shape budget" {
+  let fields = Array::makei(513, fn(i) { Json::string("k" + i.to_string()) })
+  let schema : Json = { "type": "object", "required": Json::array(fields) }
+  expect_status(schema.stringify(), "true", "unknown")
+}
+
+///|
+test "no precision loss for decimal boundaries" {
+  let a =
+    #|{"type":"number","maximum":1.00000000000000001}
+  let b =
+    #|{"type":"integer","minimum":9007199254740993}
+  expect_status(a, "true", "unknown")
+  expect_status(b, "true", "unknown")
+}
+
+///|
+test "annotation-only changes preserve the contract" {
+  let a =
+    #|{"type":"string","title":"商品名","description":"显示值"}
+  let b =
+    #|{"type":"string","default":"a","examples":["b"]}
+  expect_status(a, b, "compatible")
+  expect_status(b, a, "compatible")
 }

@@ -1,9 +1,10 @@
 // A full pass over a concrete JSON instance, independent of candidate generation.
+
 ///|
 fn accepts(schema : Schema, value : Json) -> Bool {
   match (schema, value) {
     (AnyValue, _) => true
-    (Choice(values), _) => values.contains(value)
+    (Choice(values, _), _) => values.contains(value)
     (Scalar("string", lo, hi), String(s)) => {
       let length = s.to_array().length()
       length >= lo && length <= hi

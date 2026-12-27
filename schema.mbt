@@ -1,12 +1,13 @@
 // Bounds are capped on input. The two sentinels stand strictly outside
 // every user-supplied boundary and are never emitted as a finite limit.
+
 ///|
 const INF = 10000001
 
 ///|
 priv enum Schema {
   AnyValue
-  Choice(Array[Json])
+  Choice(Array[Json], String)
   Scalar(String, Int32, Int32)
   RecordShape(Map[String, Schema], Array[String], Bool)
   ListShape(Schema, Int32, Int32)
@@ -75,10 +76,11 @@ fn bounds(
 }
 
 ///|
-fn one_of(
+fn finite_domain(
   base : Schema,
   raw : Array[Json],
   path : String,
+  keyword : String,
 ) -> Schema raise Problem {
   if raw.is_empty() {
     raise Invalid(path + " 枚举为空")
@@ -105,7 +107,7 @@ fn one_of(
   if legal.is_empty() {
     raise Unknown(path + " 没有满足约束的枚举值")
   }
-  Choice(legal)
+  Choice(legal, keyword)
 }
 
 ///|
@@ -198,8 +200,8 @@ fn decode(
   }
   let base : Schema = match kind {
     "" => AnyValue
-    "boolean" => Choice([Json::boolean(true), Json::boolean(false)])
-    "null" => Choice([Json::null()])
+    "boolean" => Choice([Json::boolean(true), Json::boolean(false)], "type")
+    "null" => Choice([Json::null()], "type")
     "integer" | "number" => {
       let (lo, hi) = bounds(m, path, "minimum", "maximum", 10000000)
       Scalar(kind, lo, hi)
@@ -248,6 +250,9 @@ fn decode(
         guard keys is Array(list) else {
           raise Invalid(path + "/required 应为数组")
         }
+        if list.length() > 512 {
+          raise Unknown(path + "/required 超出 512 个字段的预算")
+        }
         for entry in list {
           guard entry is String(k) else {
             raise Invalid(path + "/required 字段名应为字符串")
@@ -260,6 +265,11 @@ fn decode(
               raise Unknown(
                 path + " 必填字段在封闭对象中没有定义",
               )
+            }
+            ctx.left -= 1
+            ctx.material -= copies * (k.length() + 8)
+            if ctx.left < 0 || ctx.material < 0 {
+              raise Unknown(path + "/required 超出构造预算")
             }
             children[k] = AnyValue
           }
@@ -285,10 +295,10 @@ fn decode(
     guard options is Array(list) else {
       raise Invalid(path + "/enum 应为数组")
     }
-    return one_of(base, list, path + "/enum")
+    return finite_domain(base, list, path + "/enum", "enum")
   }
   if m.get("const") is Some(item) {
-    return one_of(base, [item], path + "/const")
+    return finite_domain(base, [item], path + "/const", "const")
   }
   base
 }
